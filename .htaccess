@@ -1,0 +1,26 @@
+# Apache Configuration for Church Schedule API
+# Enable rewrite engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    
+    # Route all API requests through index.php
+    RewriteRule ^api/(.*)$ public/index.php [L]
+    
+    # Route root to public
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Security - Deny access to sensitive files
+<FilesMatch "\.(env|git|md|json|yml|yaml)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# CORS Headers
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "http://localhost:3000"
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, X-User-Id"
+</IfModule>

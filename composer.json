@@ -1,0 +1,14 @@
+{
+    "name": "kalendarz/api",
+    "description": "Church Schedule Management API",
+    "type": "project",
+    "require": {
+        "php": ">=8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kalendarz\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}
