@@ -3,7 +3,7 @@ namespace Kalendarz\Infrastructure\Security;
 
 class PasswordHasher
 {
-    private int $algo = PASSWORD_BCRYPT;
+    private string $algo = PASSWORD_BCRYPT;
     private array $options = ['cost' => 12];
 
     public function hash(string $password): string

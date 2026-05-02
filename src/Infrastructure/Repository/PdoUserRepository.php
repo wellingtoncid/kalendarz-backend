@@ -15,7 +15,7 @@ class PdoUserRepository implements IUserRepository
 
     public function findByEmail(string $email): ?array
     {
-        $stmt = $this->db->prepare("SELECT * FROM users WHERE email = ?");
+        $stmt = $this->db->prepare("SELECT id, email, password, name, role, active FROM users WHERE email = ?");
         $stmt->execute([$email]);
         return $stmt->fetch() ?: null;
     }

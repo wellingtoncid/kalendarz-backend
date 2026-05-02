@@ -1,5 +1,5 @@
 <?php
-namespace Kalendarz\Api\Controller;
+namespace Kalendarz\Controller;
 
 use Kalendarz\Infrastructure\Security\PasswordHasher;
 use Kalendarz\Infrastructure\Security\JwtHandler;
@@ -22,45 +22,37 @@ class AuthController
 
     public function handle(string $method, string $uri, array $data): void
     {
-        // Route: /api/auth/register
         if ($uri === 'auth/register' && $method === 'POST') {
             $this->register($data);
             return;
         }
 
-        // Route: /api/auth/login
         if ($uri === 'auth/login' && $method === 'POST') {
             $this->login($data);
             return;
         }
 
-        // Route: /api/auth/forgot-password
         if ($uri === 'auth/forgot-password' && $method === 'POST') {
             $this->forgotPassword($data);
             return;
         }
 
-        // Route: /api/auth/reset-password
         if ($uri === 'auth/reset-password' && $method === 'POST') {
             $this->resetPassword($data);
             return;
         }
 
-        // Route: /api/auth/me
         if ($uri === 'auth/me' && $method === 'GET') {
             $this->me();
             return;
         }
 
-        // Route: /api/auth/logout
         if ($uri === 'auth/logout' && $method === 'POST') {
             $this->logout();
             return;
         }
 
-        // 404
-        http_response_code(404);
-        echo json_encode(['error' => 'Endpoint not found']);
+        $this->notFound();
     }
 
     private function register(array $data): void
@@ -71,30 +63,13 @@ class AuthController
             $password = $data['password'] ?? '';
             $confirmPassword = $data['confirm_password'] ?? '';
 
-            // Validações
-            if (empty($name)) {
-                $this->errorResponse('Nome é obrigatório', 400);
-                return;
-            }
-            if (empty($email)) {
-                $this->errorResponse('Email é obrigatório', 400);
-                return;
-            }
-            if (empty($password)) {
-                $this->errorResponse('Senha é obrigatória', 400);
-                return;
-            }
-            if ($password !== $confirmPassword) {
-                $this->errorResponse('As senhas não conferem', 400);
-                return;
-            }
-            if (strlen($password) < 6) {
-                $this->errorResponse('Senha deve ter pelo menos 6 caracteres', 400);
-                return;
-            }
+            if (empty($name)) { $this->errorResponse('Nome é obrigatório', 400); return; }
+            if (empty($email)) { $this->errorResponse('Email é obrigatório', 400); return; }
+            if (empty($password)) { $this->errorResponse('Senha é obrigatória', 400); return; }
+            if ($password !== $confirmPassword) { $this->errorResponse('As senhas não conferem', 400); return; }
+            if (strlen($password) < 6) { $this->errorResponse('Senha deve ter pelo menos 6 caracteres', 400); return; }
 
             $result = $this->authService->register($name, $email, $password);
-            
             $this->successResponse($result, 201);
         } catch (\Exception $e) {
             $this->errorResponse($e->getMessage(), 400);
@@ -107,17 +82,10 @@ class AuthController
             $email = $data['email'] ?? '';
             $password = $data['password'] ?? '';
 
-            if (empty($email)) {
-                $this->errorResponse('Email é obrigatório', 400);
-                return;
-            }
-            if (empty($password)) {
-                $this->errorResponse('Senha é obrigatória', 400);
-                return;
-            }
+            if (empty($email)) { $this->errorResponse('Email é obrigatório', 400); return; }
+            if (empty($password)) { $this->errorResponse('Senha é obrigatória', 400); return; }
 
             $result = $this->authService->login($email, $password);
-            
             $this->successResponse($result);
         } catch (\Exception $e) {
             $this->errorResponse($e->getMessage(), 401);
@@ -128,14 +96,9 @@ class AuthController
     {
         try {
             $email = $data['email'] ?? '';
-
-            if (empty($email)) {
-                $this->errorResponse('Email é obrigatório', 400);
-                return;
-            }
+            if (empty($email)) { $this->errorResponse('Email é obrigatório', 400); return; }
 
             $this->authService->forgotPassword($email);
-            
             $this->successResponse(['message' => 'Se o email existir, você receberá um link de recuperação']);
         } catch (\Exception $e) {
             $this->errorResponse($e->getMessage(), 400);
@@ -147,18 +110,10 @@ class AuthController
         try {
             $token = $data['token'] ?? '';
             $newPassword = $data['new_password'] ?? '';
-
-            if (empty($token)) {
-                $this->errorResponse('Token é obrigatório', 400);
-                return;
-            }
-            if (empty($newPassword)) {
-                $this->errorResponse('Nova senha é obrigatória', 400);
-                return;
-            }
+            if (empty($token)) { $this->errorResponse('Token é obrigatório', 400); return; }
+            if (empty($newPassword)) { $this->errorResponse('Nova senha é obrigatória', 400); return; }
 
             $this->authService->resetPassword($token, $newPassword);
-            
             $this->successResponse(['message' => 'Senha redefinida com sucesso']);
         } catch (\Exception $e) {
             $this->errorResponse($e->getMessage(), 400);
@@ -169,18 +124,10 @@ class AuthController
     {
         try {
             $userId = $_GET['auth_user_id'] ?? null;
-            
-            if (!$userId) {
-                $this->errorResponse('Unauthorized', 401);
-                return;
-            }
+            if (!$userId) { $this->errorResponse('Unauthorized', 401); return; }
 
             $user = $this->authService->getUserById((int)$userId);
-            
-            if (!$user) {
-                $this->errorResponse('Usuário não encontrado', 404);
-                return;
-            }
+            if (!$user) { $this->errorResponse('Usuário não encontrado', 404); return; }
 
             $this->successResponse(['user' => $user]);
         } catch (\Exception $e) {
@@ -192,11 +139,7 @@ class AuthController
     {
         try {
             $userId = $_GET['auth_user_id'] ?? null;
-            
-            if ($userId) {
-                $this->authService->logout((int)$userId);
-            }
-            
+            if ($userId) { $this->authService->logout((int)$userId); }
             $this->successResponse(['message' => 'Logout realizado com sucesso']);
         } catch (\Exception $e) {
             $this->errorResponse($e->getMessage(), 500);
@@ -216,6 +159,14 @@ class AuthController
         http_response_code($status);
         header('Content-Type: application/json');
         echo json_encode(['error' => $message]);
+        exit;
+    }
+
+    private function notFound(): void
+    {
+        http_response_code(404);
+        header('Content-Type: application/json');
+        echo json_encode(['error' => 'Not found']);
         exit;
     }
 }
